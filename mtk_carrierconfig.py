@@ -39,9 +39,20 @@ class Main:
                 continue
 
             # Remove forbidden attributes.
+            skip = False
             for attribute in list(config.attrib):
                 if attribute not in self.ALLOWED_ATTRIBUTES:
-                    config.attrib.pop(attribute)
+                    # The old, original logic was to remove the unsupported attributes
+                    # from the carrier config. However, depending on how the OEM configures
+                    # these attributes, and the purposes they serve (such as disable VoLTE for
+                    # a certain carrier in a certain firmware region, but not for another firmware region
+                    # with the same carrier), removing them may cause the conflicts between the carrier configs to occur,
+                    # therefore, the best way that we can handle this for now, is to just not include this carrier config.
+                    #config.attrib.pop(attribute)
+                    skip = True
+
+            if skip:
+                continue
 
             for child in config[:]:
                 name = child.get('name')
@@ -97,9 +108,8 @@ class Main:
                     continue
 
                 # Find the carrier config with the same mcc-mnc pair.
-                predicate = 'carrier_config'
-                if mcc is not None:
-                    predicate += f'[@mcc="{mcc}"]'
+                assert mcc is not None
+                predicate = f'carrier_config[@mcc="{mcc}"]'
                 if mnc is not None:
                     predicate += f'[@mnc="{mnc}"]'
                 existing_config = output_root.find(predicate)
@@ -110,12 +120,13 @@ class Main:
                         value = child.get('value')
 
                         # If the property already exists, check if the value is the same.
-                        existing_child = existing_config.find(f'item[@name="{name}"]')
+                        existing_child = existing_config.find(f'*[@name="{name}"]')
                         if existing_child is not None:
                             if existing_child.get('value') != value:
                                 print(f'Property {name} has conflicting values: {existing_child.get("value")} and {value}')
-                                print(f'Carrier config 1: {ET.tostring(existing_config, encoding="unicode")}')
-                                print(f'Carrier config 2: {ET.tostring(config, encoding="unicode")}')
+                                print(f'Carrier config 1:\n     {ET.tostring(existing_config, encoding="unicode")}')
+                                print(f'Carrier config 2:\n     {ET.tostring(config, encoding="unicode")}')
+                                print(predicate)
                                 print('Please resolve the conflict and try again.')
                                 sys.exit(1)
                         else:
