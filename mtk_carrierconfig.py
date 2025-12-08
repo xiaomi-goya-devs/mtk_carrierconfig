@@ -8,7 +8,7 @@ from datetime import datetime
 from allowlist import ALLOWED_KEYS
 
 class Main:
-    ALLOWED_ATTRIBUTES = ["mcc", "mnc", "cid", "imsi"]
+    ALLOWED_ATTRIBUTES = ["mcc", "mnc", "gid1", "gid2", "spn", "imsi", "device", "vendorSku", "hardwareSku", "board", "cid", "sku", "name"]
     UNWANTED_ATTRIBUTES = ["sdk"]
 
     def __init__(self):
@@ -27,9 +27,20 @@ class Main:
         for input_file in self.input_files:
             self.roots.append(ET.parse(input_file).getroot())
 
+    def get_config_identity(self, config):
+        """
+        Returns a dictionary of attributes that define the 'identity' of the config.
+        We exclude 'name' from identity because 'name' is just a label.
+        Two configs are the same if their mcc, mnc, cid, etc. match.
+        """
+        identity_keys = ["mcc", "mnc", "gid1", "gid2", "spn", "imsi", "device", "vendorSku", "hardwareSku", "board", "cid", "sku", "name"]
+        return {k: v for k, v in config.attrib.items() if k in identity_keys}
+
     def process_carrier_config(self, carrier_config):
         output_root = ET.Element('carrier_config_list')
-        existing_mcc_mncs = []
+        # We track identities (dictionaries) instead of just tuple(mcc,mnc)
+        existing_identities = []
+
         for i, config in enumerate(carrier_config.findall('carrier_config')):
             # Skip carrier configs without attributes.
             if len(config.attrib) == 0 and i != 0:
@@ -50,7 +61,6 @@ class Main:
                     # therefore, the best way that we can handle this for now, is to just not include this carrier config.
                     #config.attrib.pop(attribute)
                     skip = True
-
             if skip:
                 continue
 
@@ -66,29 +76,28 @@ class Main:
             mcc = config.get('mcc')
             mnc = config.get('mnc')
 
-            if mnc:
+            # Handle MNC splitting logic
+            if mnc and ',' in mnc:
                 mnc_list = mnc.split(',')
                 for single_mnc in mnc_list:
-                    # Skip this mcc-mnc pair, as it already exists.
-                    if (mcc, single_mnc) in existing_mcc_mncs:
+                    # Create a temporary clone to check identity
+                    temp_config = copy.deepcopy(config)
+                    temp_config.attrib['mnc'] = single_mnc.strip()
+
+                    identity = self.get_config_identity(temp_config)
+
+                    if identity in existing_identities:
                         continue
 
-                    # Update the mnc attribute to be a single value.
-                    config.attrib['mnc'] = single_mnc.strip()
-
-                    output_root.append(copy.deepcopy(config))
-
-                    # Add this mcc-mnc pair to the list.
-                    existing_mcc_mncs.append((mcc, single_mnc))
+                    output_root.append(temp_config)
+                    existing_identities.append(identity)
             else:
-                if (mcc, None) in existing_mcc_mncs:
-                    # Skip this mcc-mnc pair, as it already exists.
+                identity = self.get_config_identity(config)
+                if identity in existing_identities:
                     continue
 
                 output_root.append(copy.deepcopy(config))
-
-                # Add this mcc-mnc pair to the list.
-                existing_mcc_mncs.append((mcc, None))
+                existing_identities.append(identity)
 
         return output_root
 
@@ -100,23 +109,18 @@ class Main:
         output_root = ET.Element('carrier_config_list')
         for root in self.output_roots:
             for config in root.findall('carrier_config'):
-                mcc = config.get('mcc')
-                mnc = config.get('mnc')
+
+                # Determine the unique identity of this incoming config
+                current_id = self.get_config_identity(config)
 
                 existing_config = None
 
-                if mcc is None:
-                    for candidate in output_root.findall('carrier_config'):
-                        if 'mcc' not in candidate.attrib:
-                            existing_config = candidate
-                            break
-                else:
-                    # Find the carrier config with the same mcc-mnc pair.
-                    predicate = f'carrier_config[@mcc="{mcc}"]'
-                    if mnc is not None:
-                        predicate += f'[@mnc="{mnc}"]'
-                    existing_config = output_root.find(predicate)
-
+                # Search output_root for a config with the EXACT same identity
+                for candidate in output_root.findall('carrier_config'):
+                    candidate_id = self.get_config_identity(candidate)
+                    if current_id == candidate_id:
+                        existing_config = candidate
+                        break
                 if existing_config is not None:
                     # Merge the properties of the two carrier configs.
                     for child in config[:]:
@@ -133,7 +137,7 @@ class Main:
                     # Add the carrier config to the list.
                     output_root.append(copy.deepcopy(config))
 
-        # sort by mcc
+        # Sort by mcc
         output_root[:] = sorted(output_root, key=lambda child: child.get('mcc', '0'))
 
         # Pretty print the XML.
