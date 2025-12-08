@@ -102,17 +102,21 @@ class Main:
             for config in root.findall('carrier_config'):
                 mcc = config.get('mcc')
                 mnc = config.get('mnc')
-                if (mcc, mnc) == (None, None):
-                    # Add the carrier config to the list.
-                    output_root.append(copy.deepcopy(config))
-                    continue
 
-                # Find the carrier config with the same mcc-mnc pair.
-                assert mcc is not None
-                predicate = f'carrier_config[@mcc="{mcc}"]'
-                if mnc is not None:
-                    predicate += f'[@mnc="{mnc}"]'
-                existing_config = output_root.find(predicate)
+                existing_config = None
+
+                if mcc is None:
+                    for candidate in output_root.findall('carrier_config'):
+                        if 'mcc' not in candidate.attrib:
+                            existing_config = candidate
+                            break
+                else:
+                    # Find the carrier config with the same mcc-mnc pair.
+                    predicate = f'carrier_config[@mcc="{mcc}"]'
+                    if mnc is not None:
+                        predicate += f'[@mnc="{mnc}"]'
+                    existing_config = output_root.find(predicate)
+
                 if existing_config is not None:
                     # Merge the properties of the two carrier configs.
                     for child in config[:]:
