@@ -117,18 +117,11 @@ class Main:
                     # Merge the properties of the two carrier configs.
                     for child in config[:]:
                         name = child.get('name')
-                        value = child.get('value')
-
                         # If the property already exists, check if the value is the same.
                         existing_child = existing_config.find(f'*[@name="{name}"]')
                         if existing_child is not None:
-                            if existing_child.get('value') != value:
-                                print(f'Property {name} has conflicting values: {existing_child.get("value")} and {value}')
-                                print(f'Carrier config 1:\n     {ET.tostring(existing_config, encoding="unicode")}')
-                                print(f'Carrier config 2:\n     {ET.tostring(config, encoding="unicode")}')
-                                print(predicate)
-                                print('Please resolve the conflict and try again.')
-                                sys.exit(1)
+                            existing_config.remove(existing_child)
+                            existing_config.append(copy.deepcopy(child))
                         else:
                             # Add the property to the existing carrier config.
                             existing_config.append(copy.deepcopy(child))
@@ -145,5 +138,6 @@ class Main:
         # Write the XML to the output file.
         ET.ElementTree(output_root).write(self.output_file, encoding='utf-8', xml_declaration=True)
 
-main = Main()
-main.run()
+if __name__ == "__main__":
+    main = Main()
+    main.run()
