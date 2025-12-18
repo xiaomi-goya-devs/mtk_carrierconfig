@@ -1,3 +1,4 @@
 __pycache__/
 vendor.xml
+!nothing/CarrierConfig_Sys/vendor.xml
 xmls/

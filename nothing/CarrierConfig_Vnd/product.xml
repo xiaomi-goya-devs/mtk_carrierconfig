@@ -1,37 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <carrier_config_list>
     <carrier_config>
-        <string name="nt_band_controller_settings_string">1
-        </string>
-        <string-array
-            name="nt_restore_band_delay_steps_long_array"
-            num="5">
-            <item value="14400000"/>
-            <item value="28800000"/>
-            <item value="57600000"/>
-            <item value="115200000"/>
-            <item value="259200000"/>
+        <string name="nt_band_controller_settings_string">1</string>
+        <string-array name="nt_restore_band_delay_steps_long_array" num="5">
+            <item value="14400000" />
+            <item value="28800000" />
+            <item value="57600000" />
+            <item value="115200000" />
+            <item value="259200000" />
         </string-array>
     </carrier_config>
-    <carrier_config
-        cid="1890"
-        name="KT">
-        <boolean
-            name="carrier_vt_available_bool"
-            value="false"/>
+    <carrier_config cid="1890" name="KT">
+        <boolean name="carrier_vt_available_bool" value="false" />
     </carrier_config>
-    <carrier_config
-        cid="1891"
-        name="SK Telecom">
-        <boolean
-            name="carrier_vt_available_bool"
-            value="false"/>
+    <carrier_config cid="1891" name="SK Telecom">
+        <boolean name="carrier_vt_available_bool" value="false" />
     </carrier_config>
-    <carrier_config
-        cid="1892"
-        name="LG U+">
-        <boolean
-            name="carrier_vt_available_bool"
-            value="false"/>
+    <carrier_config cid="1892" name="LG U+">
+        <boolean name="carrier_vt_available_bool" value="false" />
     </carrier_config>
 </carrier_config_list>
