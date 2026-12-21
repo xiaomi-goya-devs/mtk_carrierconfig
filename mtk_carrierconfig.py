@@ -101,6 +101,18 @@ class Main:
 
         return output_root
 
+    # Sort configs by their filters, comparing numbers numerically
+    def sort_key(self, config):
+        key = []
+        for attribute in self.ALLOWED_ATTRIBUTES:
+            value = config.get(attribute, '')
+            if value.isdigit():
+                key.append((1, int(value), value))
+            else:
+                # Missing ('') sorts first, text sorts after numbers
+                key.append((2 if value else 0, 0, value))
+        return tuple(key)
+
     def run(self):
         for root in self.roots:
             new_root = self.process_carrier_config(root)
@@ -141,10 +153,7 @@ class Main:
         for config in output_root:
             config[:] = sorted(config, key=lambda child: child.get('name', ''))
 
-        # Sort configs by mcc, mnc, then the other filters (missing ones first)
-        output_root[:] = sorted(
-            output_root,
-            key=lambda c: tuple(c.get(k, '') for k in self.ALLOWED_ATTRIBUTES))
+        output_root[:] = sorted(output_root, key=self.sort_key)
 
         # Pretty print the XML.
         ET.indent(output_root, space="    ")
