@@ -1,6 +1,19 @@
+# Nothing
 python3 mtk_carrierconfig.py -i nothing/CarrierConfig_sys/vendor.xml \
     nothing/CarrierConfig_Sys/nt_carrier_name.xml \
     nothing/CarrierConfig_Sys/vendor_mtk.xml \
     nothing/CarrierConfig_Sys/vendor_nt.xml \
     nothing/CarrierConfig_Vnd/product.xml \
+    -o vendor.xml
+
+# Xiaomi
+python3 mtk_carrierconfig.py -i xiaomi/CarrierConfig/vendor.xml \
+    xiaomi/CarrierConfig/default_v2.9.8.xml \
+    xiaomi/CarrierConfig/vendor_miui.xml \
+    xiaomi/CarrierConfig/globalization.xml \
+    xiaomi/CarrierConfig/rtt.xml \
+    xiaomi/MiuiCarrierConfigOverlay/default_v2.9.8.xml \
+    xiaomi/MiuiCarrierConfigOverlay/vendor_device.xml \
+    xiaomi/MiuiCarrierConfigOverlay/globalization.xml \
+    xiaomi/MiuiCarrierConfigOverlay/rtt.xml \
     -o vendor.xml
