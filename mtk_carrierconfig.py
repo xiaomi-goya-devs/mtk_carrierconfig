@@ -155,6 +155,11 @@ class Main:
 
         output_root[:] = sorted(output_root, key=self.sort_key)
 
+        # Strip stray whitespace and newlines around values
+        for element in output_root.iter():
+            if len(element) == 0 and element.text:
+                element.text = element.text.strip()
+
         # Pretty print the XML.
         ET.indent(output_root, space="    ")
 
