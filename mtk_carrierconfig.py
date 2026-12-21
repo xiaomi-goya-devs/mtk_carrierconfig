@@ -137,8 +137,14 @@ class Main:
                     # Add the carrier config to the list.
                     output_root.append(copy.deepcopy(config))
 
-        # Sort by mcc
-        output_root[:] = sorted(output_root, key=lambda child: child.get('mcc', '0'))
+        # Sort the properties of each config by name
+        for config in output_root:
+            config[:] = sorted(config, key=lambda child: child.get('name', ''))
+
+        # Sort configs by mcc, mnc, then the other filters (missing ones first)
+        output_root[:] = sorted(
+            output_root,
+            key=lambda c: tuple(c.get(k, '') for k in self.ALLOWED_ATTRIBUTES))
 
         # Pretty print the XML.
         ET.indent(output_root, space="    ")
