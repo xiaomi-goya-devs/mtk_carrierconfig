@@ -164,7 +164,10 @@ class Main:
         ET.indent(output_root, space="    ")
 
         # Write the XML to the output file.
-        ET.ElementTree(output_root).write(self.output_file, encoding='utf-8', xml_declaration=True)
+        with open(self.output_file, 'wb') as f:
+            f.write(b'<?xml version="1.0" encoding="utf-8"?>\n')
+            ET.ElementTree(output_root).write(f, encoding='utf-8', xml_declaration=False)
+            f.write(b'\n')
 
 if __name__ == "__main__":
     main = Main()
